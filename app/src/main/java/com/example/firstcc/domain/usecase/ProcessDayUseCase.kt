@@ -28,7 +28,7 @@ class ProcessDayUseCase @Inject constructor(
 
     suspend operator fun invoke(date: LocalDate): Result<DiaryEntry> = runCatching {
         val apiKey = userPrefs.apiKey.first()
-        if (apiKey.isBlank()) throw IllegalStateException("请先在「我的」页面设置 Claude API Key")
+        if (apiKey.isBlank()) throw IllegalStateException("请先在「我的」页面设置 DeepSeek API Key")
 
         // 并行读取三个数据源
         val (calls, notes, events) = coroutineScope {

@@ -37,10 +37,13 @@ class ClaudeApiService(private val apiKey: String) {
     private data class Message(val role: String, val content: String)
 
     @Serializable
-    private data class MessageResponse(val content: List<ContentBlock>)
+    private data class MessageResponse(val choices: List<Choice>)
 
     @Serializable
-    private data class ContentBlock(val type: String, val text: String = "")
+    private data class Choice(val message: ChoiceMessage)
+
+    @Serializable
+    private data class ChoiceMessage(val content: String)
 
     suspend fun generateDiaryEntry(
         date: LocalDate,
@@ -52,7 +55,7 @@ class ClaudeApiService(private val apiKey: String) {
 
         val requestBody = json.encodeToString(
             MessageRequest(
-                model = "claude-sonnet-4-6",
+                model = "deepseek-chat",
                 max_tokens = 1024,
                 system = "你是一个帮助用户整理个人日记的助手。根据用户提供的当天信息，用第一人称写一篇自然流畅的日记。语言简洁真实，2-4段，不要加标题。",
                 messages = listOf(Message(role = "user", content = userPrompt))
@@ -60,24 +63,23 @@ class ClaudeApiService(private val apiKey: String) {
         )
 
         val request = Request.Builder()
-            .url("https://api.anthropic.com/v1/messages")
-            .addHeader("x-api-key", apiKey)
-            .addHeader("anthropic-version", "2023-06-01")
-            .addHeader("content-type", "application/json")
+            .url("https://api.deepseek.com/chat/completions")
+            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Content-Type", "application/json")
             .post(requestBody.toRequestBody("application/json".toMediaType()))
             .build()
 
         val response = client.newCall(request).execute()
         if (!response.isSuccessful) {
-            throw Exception("Claude API 请求失败: ${response.code} ${response.body?.string()}")
+            throw Exception("DeepSeek API 请求失败: ${response.code} ${response.body?.string()}")
         }
 
         val responseBody = response.body?.string()
-            ?: throw Exception("Claude API 返回空响应")
+            ?: throw Exception("DeepSeek API 返回空响应")
 
         val parsed = json.decodeFromString<MessageResponse>(responseBody)
-        parsed.content.firstOrNull { it.type == "text" }?.text
-            ?: throw Exception("Claude API 响应中没有文本内容")
+        parsed.choices.firstOrNull()?.message?.content
+            ?: throw Exception("DeepSeek API 响应中没有文本内容")
     }
 
     private fun buildPrompt(

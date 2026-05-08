@@ -34,7 +34,7 @@ class ProfileViewModel @Inject constructor(
     fun saveApiKey(key: String) {
         viewModelScope.launch {
             userPrefs.saveApiKey(key.trim())
-            _uiState.value = ProfileUiState(isSaved = true, message = "API Key 已保存")
+            _uiState.value = ProfileUiState(isSaved = true, message = "DeepSeek API Key 已保存")
         }
     }
 

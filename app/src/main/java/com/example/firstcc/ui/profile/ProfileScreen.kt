@@ -81,7 +81,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
 
             Text("API 设置", style = MaterialTheme.typography.titleMedium)
             Text(
-                "在 console.anthropic.com 获取 Claude API Key",
+                "在 platform.deepseek.com 获取 DeepSeek API Key",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -91,11 +91,11 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             OutlinedTextField(
                 value = apiKeyInput,
                 onValueChange = { apiKeyInput = it },
-                label = { Text("Claude API Key") },
+                label = { Text("DeepSeek API Key") },
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
                 singleLine = true,
-                placeholder = { Text("sk-ant-...") }
+                placeholder = { Text("sk-...") }
             )
 
             Button(
