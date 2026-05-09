@@ -3,6 +3,7 @@ package com.example.firstcc.ui.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.firstcc.data.preferences.UserPreferences
+import com.example.firstcc.data.speech.VoskAsrService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,13 +14,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ProfileUiState(
-    val isSaved: Boolean = false,
-    val message: String = ""
+    val message: String = "",
+    val isDownloadingModel: Boolean = false
 )
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val userPrefs: UserPreferences
+    private val userPrefs: UserPreferences,
+    private val voskAsrService: VoskAsrService
 ) : ViewModel() {
 
     val apiKey: StateFlow<String> = userPrefs.apiKey
@@ -34,13 +36,24 @@ class ProfileViewModel @Inject constructor(
     fun saveApiKey(key: String) {
         viewModelScope.launch {
             userPrefs.saveApiKey(key.trim())
-            _uiState.value = ProfileUiState(isSaved = true, message = "DeepSeek API Key 已保存")
+            _uiState.value = _uiState.value.copy(message = "DeepSeek API Key 已保存")
         }
     }
 
     fun saveEmail(email: String) {
         viewModelScope.launch {
             userPrefs.saveUserEmail(email.trim())
+            _uiState.value = _uiState.value.copy(message = "邮箱已保存")
+        }
+    }
+
+    fun downloadVoskModel() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isDownloadingModel = true)
+            voskAsrService.downloadModel { progress ->
+                _uiState.value = _uiState.value.copy(message = progress)
+            }
+            _uiState.value = _uiState.value.copy(isDownloadingModel = false)
         }
     }
 

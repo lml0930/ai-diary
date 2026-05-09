@@ -2,12 +2,13 @@ package com.example.firstcc.ui.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -57,7 +58,8 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text("账号信息", style = MaterialTheme.typography.titleMedium)
@@ -79,14 +81,12 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
 
             HorizontalDivider()
 
-            Text("API 设置", style = MaterialTheme.typography.titleMedium)
+            Text("DeepSeek API 设置", style = MaterialTheme.typography.titleMedium)
             Text(
-                "在 platform.deepseek.com 获取 DeepSeek API Key",
+                "在 platform.deepseek.com 获取 API Key",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            Spacer(Modifier.height(4.dp))
 
             OutlinedTextField(
                 value = apiKeyInput,
@@ -104,6 +104,26 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("保存 API Key")
+            }
+
+            HorizontalDivider()
+
+            Text("本地语音识别", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "使用 Vosk 在本地识别录音内容，无需联网。首次使用需下载中文模型（约 42MB）。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Button(
+                onClick = { viewModel.downloadVoskModel() },
+                enabled = !uiState.isDownloadingModel,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (uiState.isDownloadingModel) {
+                    CircularProgressIndicator(modifier = Modifier.padding(end = 8.dp))
+                }
+                Text(if (uiState.isDownloadingModel) "下载中..." else "下载中文语音模型")
             }
         }
     }

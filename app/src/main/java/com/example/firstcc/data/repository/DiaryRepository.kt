@@ -31,6 +31,14 @@ class DiaryRepository @Inject constructor(
         return dao.insertEntry(entity)
     }
 
+    suspend fun updateEntry(entry: DiaryEntry) {
+        dao.updateEntry(entry.toEntity())
+    }
+
+    suspend fun deleteEntry(id: Long) {
+        dao.deleteEntry(id)
+    }
+
     suspend fun getLatestDate(): LocalDate? =
         dao.getLatestDate()?.let { LocalDate.parse(it) }
 

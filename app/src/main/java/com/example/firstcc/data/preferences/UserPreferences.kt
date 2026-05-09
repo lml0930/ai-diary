@@ -20,9 +20,13 @@ class UserPreferences @Inject constructor(
 ) {
     private val apiKeyKey = stringPreferencesKey("claude_api_key")
     private val userEmailKey = stringPreferencesKey("user_email")
+    private val xfyunAppIdKey = stringPreferencesKey("xfyun_app_id")
+    private val xfyunSecretKeyKey = stringPreferencesKey("xfyun_secret_key")
 
     val apiKey: Flow<String> = context.dataStore.data.map { it[apiKeyKey] ?: "" }
     val userEmail: Flow<String> = context.dataStore.data.map { it[userEmailKey] ?: "" }
+    val xfyunAppId: Flow<String> = context.dataStore.data.map { it[xfyunAppIdKey] ?: "" }
+    val xfyunSecretKey: Flow<String> = context.dataStore.data.map { it[xfyunSecretKeyKey] ?: "" }
 
     suspend fun saveApiKey(key: String) {
         context.dataStore.edit { it[apiKeyKey] = key }
@@ -30,6 +34,14 @@ class UserPreferences @Inject constructor(
 
     suspend fun saveUserEmail(email: String) {
         context.dataStore.edit { it[userEmailKey] = email }
+    }
+
+    suspend fun saveXfyunAppId(appId: String) {
+        context.dataStore.edit { it[xfyunAppIdKey] = appId }
+    }
+
+    suspend fun saveXfyunSecretKey(secretKey: String) {
+        context.dataStore.edit { it[xfyunSecretKeyKey] = secretKey }
     }
 
     suspend fun clear() {

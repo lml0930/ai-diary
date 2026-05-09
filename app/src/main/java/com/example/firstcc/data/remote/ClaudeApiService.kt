@@ -56,8 +56,14 @@ class ClaudeApiService(private val apiKey: String) {
         val requestBody = json.encodeToString(
             MessageRequest(
                 model = "deepseek-chat",
-                max_tokens = 1024,
-                system = "你是一个帮助用户整理个人日记的助手。根据用户提供的当天信息，用第一人称写一篇自然流畅的日记。语言简洁真实，2-4段，不要加标题。",
+                max_tokens = 1500,
+                system = """你是一个帮助用户整理个人日记的助手。根据用户提供的当天信息，用第一人称写一篇写实风格的日记。
+写实风格要求：
+- 忠实还原当天发生的事情，不夸大、不美化、不添加未发生的内容
+- 如果有录音转写内容，尽量引用或概括通话中的实际内容
+- 语言平实自然，像真实的个人日记，不用华丽辞藻
+- 按时间顺序叙述，2-4段，不加标题
+- 没有信息的时间段不要凭空填充""",
                 messages = listOf(Message(role = "user", content = userPrompt))
             )
         )
@@ -93,8 +99,8 @@ class ClaudeApiService(private val apiKey: String) {
         sb.appendLine()
 
         if (callDescriptions.isNotEmpty()) {
-            sb.appendLine("【通话记录】")
-            callDescriptions.forEach { sb.appendLine("- $it") }
+            sb.appendLine("【通话记录（含录音转写）】")
+            callDescriptions.forEach { sb.appendLine(it) }
             sb.appendLine()
         }
 
@@ -114,7 +120,7 @@ class ClaudeApiService(private val apiKey: String) {
             sb.appendLine("今天没有记录任何通话、日历事件或笔记。")
         }
 
-        sb.appendLine("请根据以上信息，帮我写一篇当天的日记。")
+        sb.appendLine("请根据以上真实信息，帮我写一篇写实风格的当天日记，忠实反映实际发生的事情。")
         return sb.toString()
     }
 }

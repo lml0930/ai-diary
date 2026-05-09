@@ -15,13 +15,13 @@ data class SyncProgress(
 class SyncHistoricalDataUseCase @Inject constructor(
     private val processDayUseCase: ProcessDayUseCase
 ) {
-    operator fun invoke(startDate: LocalDate, endDate: LocalDate): Flow<SyncProgress> = flow {
+    operator fun invoke(startDate: LocalDate, endDate: LocalDate, onLog: (String) -> Unit = {}): Flow<SyncProgress> = flow {
         val dates = generateSequence(startDate) { it.plusDays(1) }
             .takeWhile { !it.isAfter(endDate) }
             .toList()
 
         dates.forEachIndexed { index, date ->
-            val result = processDayUseCase(date)
+            val result = processDayUseCase(date, onLog)
             emit(
                 SyncProgress(
                     currentDate = date,

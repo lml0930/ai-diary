@@ -18,21 +18,30 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,16 +49,22 @@ import java.time.format.DateTimeFormatter
 fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsState()
     val logListState = rememberLazyListState()
+    val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    val zone = ZoneId.systemDefault()
+
+    var showStartPicker by remember { mutableStateOf(false) }
+    var showEndPicker by remember { mutableStateOf(false) }
 
     val requiredPermissions = arrayOf(
         Manifest.permission.READ_CALL_LOG,
         Manifest.permission.READ_CONTACTS,
         Manifest.permission.READ_CALENDAR,
-        Manifest.permission.READ_MEDIA_AUDIO
+        Manifest.permission.READ_MEDIA_AUDIO,
+        Manifest.permission.RECORD_AUDIO
     )
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* 权限结果由系统处理，用户可在设置中修改 */ }
+    ) {}
 
     LaunchedEffect(Unit) {
         permissionLauncher.launch(requiredPermissions)
@@ -58,6 +73,58 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
     LaunchedEffect(uiState.logs.lastOrNull()) {
         if (uiState.logs.isNotEmpty()) {
             logListState.animateScrollToItem(uiState.logs.size - 1)
+        }
+    }
+
+    // 开始日期选择器
+    if (showStartPicker) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = uiState.syncStartDate
+                .atStartOfDay(zone).toInstant().toEpochMilli()
+        )
+        DatePickerDialog(
+            onDismissRequest = { showStartPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { millis ->
+                        viewModel.setSyncStartDate(
+                            Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+                        )
+                    }
+                    showStartPicker = false
+                }) { Text("确定") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showStartPicker = false }) { Text("取消") }
+            }
+        ) {
+            DatePicker(state = pickerState)
+        }
+    }
+
+    // 结束日期选择器
+    if (showEndPicker) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = uiState.syncEndDate
+                .atStartOfDay(zone).toInstant().toEpochMilli()
+        )
+        DatePickerDialog(
+            onDismissRequest = { showEndPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { millis ->
+                        viewModel.setSyncEndDate(
+                            Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+                        )
+                    }
+                    showEndPicker = false
+                }) { Text("确定") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEndPicker = false }) { Text("取消") }
+            }
+        ) {
+            DatePicker(state = pickerState)
         }
     }
 
@@ -71,7 +138,6 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 处理今天
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(2.dp)
@@ -89,7 +155,6 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
                 }
             }
 
-            // 历史导入
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(2.dp)
@@ -97,14 +162,24 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("历史数据导入", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(8.dp))
-                    val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("从 ${uiState.syncStartDate.format(fmt)}")
-                        Text("到 ${uiState.syncEndDate.format(fmt)}")
+                        OutlinedButton(
+                            onClick = { showStartPicker = true },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(uiState.syncStartDate.format(fmt))
+                        }
+                        Text("至", style = MaterialTheme.typography.bodyMedium)
+                        OutlinedButton(
+                            onClick = { showEndPicker = true },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(uiState.syncEndDate.format(fmt))
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
@@ -117,7 +192,6 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
                 }
             }
 
-            // 进度日志
             if (uiState.isProcessing || uiState.logs.isNotEmpty()) {
                 Card(
                     modifier = Modifier

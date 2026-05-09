@@ -33,7 +33,7 @@ class HomeViewModel @Inject constructor(
     fun processToday() {
         startProcessing {
             addLog("开始处理今天的数据...")
-            processDayUseCase(LocalDate.now()).fold(
+            processDayUseCase(LocalDate.now(), ::addLog).fold(
                 onSuccess = { addLog("今天的日记已生成完成") },
                 onFailure = { addLog("错误：${it.message}") }
             )
@@ -44,7 +44,7 @@ class HomeViewModel @Inject constructor(
         val state = _uiState.value
         startProcessing {
             addLog("开始导入历史数据：${state.syncStartDate} 至 ${state.syncEndDate}")
-            syncHistoricalDataUseCase(state.syncStartDate, state.syncEndDate)
+            syncHistoricalDataUseCase(state.syncStartDate, state.syncEndDate, ::addLog)
                 .collect { progress ->
                     val status = if (progress.error != null) "失败：${progress.error}" else "完成"
                     addLog("[${progress.processed}/${progress.total}] ${progress.currentDate} $status")
