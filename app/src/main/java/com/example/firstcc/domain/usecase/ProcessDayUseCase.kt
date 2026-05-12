@@ -6,7 +6,7 @@ import com.example.firstcc.data.repository.CalendarRepository
 import com.example.firstcc.data.repository.CallRecordingRepository
 import com.example.firstcc.data.repository.DiaryRepository
 import com.example.firstcc.data.repository.NotesRepository
-import com.example.firstcc.data.speech.VoskAsrService
+import com.example.firstcc.data.speech.WhisperAsrService
 import com.example.firstcc.domain.model.DiaryEntry
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -24,7 +24,7 @@ class ProcessDayUseCase @Inject constructor(
     private val calendarRepo: CalendarRepository,
     private val diaryRepo: DiaryRepository,
     private val userPrefs: UserPreferences,
-    private val speechService: VoskAsrService
+    private val speechService: WhisperAsrService
 ) {
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     private val zone = ZoneId.systemDefault()

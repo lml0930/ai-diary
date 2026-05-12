@@ -108,22 +108,22 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
 
             HorizontalDivider()
 
-            Text("本地语音识别", style = MaterialTheme.typography.titleMedium)
+            Text("本地语音识别（Whisper）", style = MaterialTheme.typography.titleMedium)
             Text(
-                "使用 Vosk 在本地识别录音内容，无需联网。首次使用需下载中文模型（约 42MB）。",
+                "使用 Whisper medium 模型在本地识别录音，无需联网。首次使用需下载模型文件（约 600MB，建议 WiFi 环境）。识别速度约为录音时长的 1-3 倍。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Button(
-                onClick = { viewModel.downloadVoskModel() },
+                onClick = { viewModel.downloadWhisperModel() },
                 enabled = !uiState.isDownloadingModel,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (uiState.isDownloadingModel) {
                     CircularProgressIndicator(modifier = Modifier.padding(end = 8.dp))
                 }
-                Text(if (uiState.isDownloadingModel) "下载中..." else "下载中文语音模型")
+                Text(if (uiState.isDownloadingModel) "下载中..." else "下载 Whisper 语音模型")
             }
         }
     }

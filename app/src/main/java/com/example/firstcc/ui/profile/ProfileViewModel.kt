@@ -3,7 +3,7 @@ package com.example.firstcc.ui.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.firstcc.data.preferences.UserPreferences
-import com.example.firstcc.data.speech.VoskAsrService
+import com.example.firstcc.data.speech.WhisperAsrService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,7 +21,7 @@ data class ProfileUiState(
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val userPrefs: UserPreferences,
-    private val voskAsrService: VoskAsrService
+    private val voskAsrService: WhisperAsrService
 ) : ViewModel() {
 
     val apiKey: StateFlow<String> = userPrefs.apiKey
@@ -47,7 +47,7 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun downloadVoskModel() {
+    fun downloadWhisperModel() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isDownloadingModel = true)
             voskAsrService.downloadModel { progress ->
